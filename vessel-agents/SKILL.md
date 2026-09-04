@@ -38,26 +38,58 @@ Without it there is no sound completion signal — see
 ## Spawn
 
 ```bash
-vessel spawn --name reviewer --rows 50 --cols 200 --cwd ~/src/myproject -- codex
-# prints: reviewer
+guest=bn-123-impl
+workspace=~/src/myproject/.maw/workspaces/bn-123
+vessel spawn \
+  --name "$guest" \
+  --label project:myproject \
+  --label bone:bn-123 \
+  --label workspace:bn-123 \
+  --label role:implementation \
+  --rows 50 --cols 200 \
+  --cwd "$workspace" \
+  -- codex
+# prints: bn-123-impl
 
 # clear the first-run directory-trust modal, if this directory is new to it
-vessel wait reviewer --pattern 'trust|Yes, continue' -t 12 >/dev/null 2>&1 \
-  && vessel send-keys reviewer enter
+vessel wait "$guest" --pattern 'trust|Yes, continue' -t 12 >/dev/null 2>&1 \
+  && vessel send-keys "$guest" enter
 
 # let the TUI finish drawing
-vessel wait reviewer --stable 800 -t 30 >/dev/null
+vessel wait "$guest" --stable 800 -t 30 >/dev/null
 ```
 
 Set `--rows/--cols`; vessel's default 24x80 is too cramped for an agent TUI.
 
+Use `--cwd` to put the guest in the exact checkout or isolated maw workspace
+where it should work. Do not spend prompt context asking the guest to find or
+switch to that workspace. The working directory also determines which
+directory-trust prompt the guest may show.
+
+Use repeatable `--label` values for stable orchestration metadata; the unique
+`--name` is only the guest's convenient handle. For tracked work, useful
+namespaced labels are `project:...`, `bone:...`, `workspace:...`, and
+`role:...` or `batch:...`. Omit dimensions that do not apply, and do not put
+secrets in labels. Labels stay outside the model prompt and support fleet
+selection:
+
+```bash
+vessel list --label bone:bn-123 --format json
+vessel view --label project:myproject
+vessel kill --label batch:calibration
+```
+
+Multiple label selectors are ANDed. Prefer a short workspace identifier in a
+label and the authoritative filesystem path in `--cwd`.
+
 ## Ask, and wait for the answer
 
 ```bash
-pid=$(vessel list --format json | jq -r '.agents[]|select(.id=="reviewer").pid')
+pid=$(vessel list --format json |
+  jq -r --arg id "$guest" '.agents[]|select(.id==$id).pid')
 
 t=$(date +%s)                                    # BEFORE sending — see below
-vessel send reviewer "List every unwrap() in src/parser.rs that can panic." \
+vessel send "$guest" "List every unwrap() in src/parser.rs that can panic." \
   --paste --enter
 agentbus wait --pid "$pid" --since "$t" --json
 # {"status":"done","session":"019f…","result":"…","duration_ms":2938}
@@ -71,7 +103,7 @@ between sending and waiting is missed entirely — and trivial turns really do
 finish that fast, measured at 1.1s. `--since` is what closes that window.
 
 Follow-ups are the same three lines; the session keeps its context. Long prompts
-can come from a file: `vessel send reviewer - --paste --enter < prompt.md`.
+can come from a file: `vessel send "$guest" - --paste --enter < prompt.md`.
 
 ## Fan out
 
@@ -98,9 +130,9 @@ done
 ## Shut down
 
 ```bash
-vessel send-keys reviewer ctrl-c; sleep 1; vessel send-keys reviewer ctrl-c
-vessel wait reviewer --exited -t 10 >/dev/null 2>&1
-vessel kill reviewer 2>/dev/null || true      # backstop; often already gone
+vessel send-keys "$guest" ctrl-c; sleep 1; vessel send-keys "$guest" ctrl-c
+vessel wait "$guest" --exited -t 10 >/dev/null 2>&1
+vessel kill "$guest" 2>/dev/null || true      # backstop; often already gone
 ```
 
 A graceful quit usually leaves nothing to kill, so `vessel kill` warning `agent
@@ -170,7 +202,7 @@ Fall back to vessel's own screen-stability wait, and say so — the result is
 unverified:
 
 ```bash
-vessel wait reviewer --stable 2000 -t 300 && vessel snapshot reviewer
+vessel wait "$guest" --stable 2000 -t 300 && vessel snapshot "$guest"
 ```
 
 A guest blocked on approval is perfectly stable, and so is one thinking between

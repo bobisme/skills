@@ -1,0 +1,1460 @@
+1
+00:00:00,160 --> 00:00:04,799
+in this blender tutorial we're going to
+
+2
+00:00:01,760 --> 00:00:07,120
+be creating this procedural mud material
+
+3
+00:00:04,799 --> 00:00:09,040
+in blender and this mud material is kind
+
+4
+00:00:07,120 --> 00:00:10,880
+of split up into two types of materials
+
+5
+00:00:09,040 --> 00:00:12,880
+we have this more dirt mud but then we
+
+6
+00:00:10,880 --> 00:00:14,480
+also have these little puddles of mud as
+
+7
+00:00:12,880 --> 00:00:16,560
+well now if you'd like to help support
+
+8
+00:00:14,480 --> 00:00:18,560
+me and this youtube channel and purchase
+
+9
+00:00:16,560 --> 00:00:20,960
+the procedural material then you can get
+
+10
+00:00:18,560 --> 00:00:22,640
+that over on my gumroad and my patreon
+
+11
+00:00:20,960 --> 00:00:24,560
+and also if you'd like to purchase more
+
+12
+00:00:22,640 --> 00:00:26,480
+of my procedural materials then i've
+
+13
+00:00:24,560 --> 00:00:28,640
+created blender procedural material
+
+14
+00:00:26,480 --> 00:00:30,800
+packs they're packs of 10 realistic
+
+15
+00:00:28,640 --> 00:00:32,880
+procedural materials and you can also
+
+16
+00:00:30,800 --> 00:00:35,120
+learn how to create all of my procedural
+
+17
+00:00:32,880 --> 00:00:37,600
+materials from my procedural material
+
+18
+00:00:35,120 --> 00:00:39,600
+playlist on youtube all the links will
+
+19
+00:00:37,600 --> 00:00:41,280
+be in the description and also real
+
+20
+00:00:39,600 --> 00:00:44,160
+quick before we start i want to thank
+
+21
+00:00:41,280 --> 00:00:46,160
+this video's sponsor sketchfab sketchfab
+
+22
+00:00:44,160 --> 00:00:48,640
+is a 3d model site where you can buy
+
+23
+00:00:46,160 --> 00:00:50,480
+sell and even upload your own 3d models
+
+24
+00:00:48,640 --> 00:00:52,559
+and preview them in your browser
+
+25
+00:00:50,480 --> 00:00:55,520
+throughout the month of november 2021
+
+26
+00:00:52,559 --> 00:00:56,960
+sketchfab is holding a 3d challenge and
+
+27
+00:00:55,520 --> 00:00:58,800
+the theme of the challenge is a
+
+28
+00:00:56,960 --> 00:01:00,800
+collision between nature and
+
+29
+00:00:58,800 --> 00:01:03,359
+civilization they've also got some
+
+30
+00:01:00,800 --> 00:01:04,559
+insane prizes for the challenge winners
+
+31
+00:01:03,359 --> 00:01:06,400
+if you'd like to learn more about the
+
+32
+00:01:04,559 --> 00:01:08,640
+challenge you can find the link in the
+
+33
+00:01:06,400 --> 00:01:10,159
+video description alright now before we
+
+34
+00:01:08,640 --> 00:01:12,320
+get started i just wanted to show you
+
+35
+00:01:10,159 --> 00:01:14,479
+the setup that i have in blender so
+
+36
+00:01:12,320 --> 00:01:16,159
+right here in the 3d view i just pressed
+
+37
+00:01:14,479 --> 00:01:18,159
+shift a and i just went right down here
+
+38
+00:01:16,159 --> 00:01:19,680
+to an icosphere and then right behind me
+
+39
+00:01:18,159 --> 00:01:22,000
+if you click on those add icosphere
+
+40
+00:01:19,680 --> 00:01:24,560
+settings i turn these subdivisions up to
+
+41
+00:01:22,000 --> 00:01:26,640
+5 and that way it's pretty subdivided
+
+42
+00:01:24,560 --> 00:01:28,799
+and then i also shaded this object
+
+43
+00:01:26,640 --> 00:01:30,640
+smooth so it's just a nice smooth sphere
+
+44
+00:01:28,799 --> 00:01:32,960
+then i also pressed shift a and i just
+
+45
+00:01:30,640 --> 00:01:34,640
+added in some planes here and this plane
+
+46
+00:01:32,960 --> 00:01:36,560
+i just scaled way up and then this plane
+
+47
+00:01:34,640 --> 00:01:38,720
+i added a subsurf modifier on it so that
+
+48
+00:01:36,560 --> 00:01:40,560
+it's circular and then i just gave both
+
+49
+00:01:38,720 --> 00:01:42,720
+of these an emission material and that
+
+50
+00:01:40,560 --> 00:01:45,200
+way they give some nice bright lighting
+
+51
+00:01:42,720 --> 00:01:46,880
+on our procedural mud and then also to
+
+52
+00:01:45,200 --> 00:01:49,280
+help me get very realistic lighting
+
+53
+00:01:46,880 --> 00:01:52,799
+right over here on the world i added in
+
+54
+00:01:49,280 --> 00:01:55,439
+this abandoned hopper terminal 0 1 1k
+
+55
+00:01:52,799 --> 00:01:56,799
+hdr and this is from polyhaven.com so
+
+56
+00:01:55,439 --> 00:01:58,719
+the link will be in the description if
+
+57
+00:01:56,799 --> 00:02:00,479
+you'd like to use the same hdri that i'm
+
+58
+00:01:58,719 --> 00:02:02,479
+using just to get some very realistic
+
+59
+00:02:00,479 --> 00:02:04,560
+lighting now in this tutorial i am going
+
+60
+00:02:02,479 --> 00:02:06,799
+to be using the displacement in the node
+
+61
+00:02:04,560 --> 00:02:08,640
+editor so if you'd like to do this then
+
+62
+00:02:06,799 --> 00:02:10,479
+you will need to be using the cycles
+
+63
+00:02:08,640 --> 00:02:12,400
+render engine now if you do want to do
+
+64
+00:02:10,479 --> 00:02:14,000
+this tutorial in ev then you certainly
+
+65
+00:02:12,400 --> 00:02:16,160
+can but you won't be able to use the
+
+66
+00:02:14,000 --> 00:02:18,000
+displacements in the node editor because
+
+67
+00:02:16,160 --> 00:02:20,000
+in eevee that isn't supported it won't
+
+68
+00:02:18,000 --> 00:02:21,280
+actually displace the mesh i will be
+
+69
+00:02:20,000 --> 00:02:23,520
+doing this in cycles though so i'm just
+
+70
+00:02:21,280 --> 00:02:24,959
+going to switch this over to cycles and
+
+71
+00:02:23,520 --> 00:02:26,800
+let me just show you how to set up the
+
+72
+00:02:24,959 --> 00:02:28,400
+displacement so first of all of course
+
+73
+00:02:26,800 --> 00:02:30,160
+you need to be in the cycles render
+
+74
+00:02:28,400 --> 00:02:32,400
+engine and then also i'm going to be
+
+75
+00:02:30,160 --> 00:02:33,920
+using the adaptive subdivision so to use
+
+76
+00:02:32,400 --> 00:02:35,840
+the adaptive subdivision you need to
+
+77
+00:02:33,920 --> 00:02:37,840
+make sure this is set to experimental on
+
+78
+00:02:35,840 --> 00:02:39,360
+the feature set and then what you need
+
+79
+00:02:37,840 --> 00:02:40,879
+to do is just add a new material so i'm
+
+80
+00:02:39,360 --> 00:02:42,640
+just going to delete this and we'll add
+
+81
+00:02:40,879 --> 00:02:44,800
+a new material and i can just call this
+
+82
+00:02:42,640 --> 00:02:46,319
+procedural mud all right so now that
+
+83
+00:02:44,800 --> 00:02:48,480
+we've created the procedural mud
+
+84
+00:02:46,319 --> 00:02:50,480
+material i'm going to go right down here
+
+85
+00:02:48,480 --> 00:02:52,239
+to the material properties i'm going to
+
+86
+00:02:50,480 --> 00:02:54,560
+scroll down and then right down here
+
+87
+00:02:52,239 --> 00:02:56,720
+under settings under the surface the
+
+88
+00:02:54,560 --> 00:02:58,959
+displacement is set to bump only we want
+
+89
+00:02:56,720 --> 00:03:00,319
+to set it to displacement and bump and
+
+90
+00:02:58,959 --> 00:03:02,800
+that way it'll actually use the
+
+91
+00:03:00,319 --> 00:03:04,720
+displacement and then also i do want to
+
+92
+00:03:02,800 --> 00:03:06,560
+use the adaptive subdivision so right
+
+93
+00:03:04,720 --> 00:03:08,480
+over here on the modifier properties
+
+94
+00:03:06,560 --> 00:03:10,400
+just click on this object what you can
+
+95
+00:03:08,480 --> 00:03:12,879
+do is just click on add modifier and you
+
+96
+00:03:10,400 --> 00:03:14,720
+can add the subdivision surface modifier
+
+97
+00:03:12,879 --> 00:03:17,040
+and then right here you need to click on
+
+98
+00:03:14,720 --> 00:03:19,040
+the adaptive subdivision and this way
+
+99
+00:03:17,040 --> 00:03:20,480
+it's going to add more detail where you
+
+100
+00:03:19,040 --> 00:03:22,560
+can see the object but then when the
+
+101
+00:03:20,480 --> 00:03:24,319
+object is farther away it'll add less
+
+102
+00:03:22,560 --> 00:03:26,239
+detail and then just one last thing
+
+103
+00:03:24,319 --> 00:03:27,599
+before we start i will be using the node
+
+104
+00:03:26,239 --> 00:03:29,360
+wrangler add-on so if you don't have
+
+105
+00:03:27,599 --> 00:03:31,280
+that enabled just click on edit and then
+
+106
+00:03:29,360 --> 00:03:32,879
+open up the preferences and then in the
+
+107
+00:03:31,280 --> 00:03:34,799
+user preferences you can just click over
+
+108
+00:03:32,879 --> 00:03:36,959
+on the add-ons and up here in the search
+
+109
+00:03:34,799 --> 00:03:38,799
+you can start to type in node and then
+
+110
+00:03:36,959 --> 00:03:40,239
+just check mark this node wrangler
+
+111
+00:03:38,799 --> 00:03:42,720
+add-on and i'll show you how to use the
+
+112
+00:03:40,239 --> 00:03:44,640
+add-on in the tutorial alright so to get
+
+113
+00:03:42,720 --> 00:03:46,959
+started i'm going to press shift a and
+
+114
+00:03:44,640 --> 00:03:48,319
+i'm going to search for a noise texture
+
+115
+00:03:46,959 --> 00:03:49,840
+and i'll just drop the noise texture
+
+116
+00:03:48,319 --> 00:03:51,360
+right down here and then using the
+
+117
+00:03:49,840 --> 00:03:53,360
+feature from the node wrangler i can
+
+118
+00:03:51,360 --> 00:03:55,360
+select the noise texture and i can press
+
+119
+00:03:53,360 --> 00:03:57,280
+ctrl t and that's going to add the
+
+120
+00:03:55,360 --> 00:03:58,560
+texture coordinate and mapping now i
+
+121
+00:03:57,280 --> 00:04:01,040
+don't want the mapping so i'll just
+
+122
+00:03:58,560 --> 00:04:02,879
+select it and press x to delete it and
+
+123
+00:04:01,040 --> 00:04:04,720
+then i want to take the object and plug
+
+124
+00:04:02,879 --> 00:04:07,040
+that into the vector of the noise
+
+125
+00:04:04,720 --> 00:04:08,720
+texture and also using the other feature
+
+126
+00:04:07,040 --> 00:04:11,040
+from the node wrangler i can hold down
+
+127
+00:04:08,720 --> 00:04:13,040
+the control and shift key and then click
+
+128
+00:04:11,040 --> 00:04:14,480
+on nodes and that will preview the
+
+129
+00:04:13,040 --> 00:04:16,479
+different nodes so i'm going to ctrl
+
+130
+00:04:14,480 --> 00:04:19,040
+shift and click on the noise texture now
+
+131
+00:04:16,479 --> 00:04:20,479
+i'm going to turn the scale up to 13 and
+
+132
+00:04:19,040 --> 00:04:22,800
+then i'll turn the detail all the way up
+
+133
+00:04:20,479 --> 00:04:24,240
+to 16 so it has a lot more detail and
+
+134
+00:04:22,800 --> 00:04:26,639
+then i do want a little bit of roughness
+
+135
+00:04:24,240 --> 00:04:28,800
+so i'll turn the roughness up to 0.6 so
+
+136
+00:04:26,639 --> 00:04:30,960
+i can now take the factor and plug the
+
+137
+00:04:28,800 --> 00:04:32,400
+factor up to the base color and then
+
+138
+00:04:30,960 --> 00:04:34,479
+let's control shift and click on the
+
+139
+00:04:32,400 --> 00:04:36,080
+principal bsdf so that doesn't really
+
+140
+00:04:34,479 --> 00:04:38,400
+look like mud right now so i want to
+
+141
+00:04:36,080 --> 00:04:40,320
+press shift a and i want to search for a
+
+142
+00:04:38,400 --> 00:04:41,840
+color ramp node and let's drop the color
+
+143
+00:04:40,320 --> 00:04:43,360
+amp node right in here and then we can
+
+144
+00:04:41,840 --> 00:04:45,440
+change the different colors in between
+
+145
+00:04:43,360 --> 00:04:46,880
+to make it look like mud so i will click
+
+146
+00:04:45,440 --> 00:04:49,360
+on the white tab and i'm going to make
+
+147
+00:04:46,880 --> 00:04:51,040
+this a brown color a muddy color
+
+148
+00:04:49,360 --> 00:04:53,040
+something like that but i do want it to
+
+149
+00:04:51,040 --> 00:04:54,720
+be a bit darker not super bright and if
+
+150
+00:04:53,040 --> 00:04:56,320
+you'd like to use the exact same color
+
+151
+00:04:54,720 --> 00:05:01,240
+that i'm using you can click over on the
+
+152
+00:04:56,320 --> 00:05:01,240
+hex value and you can type in 504035
+
+153
+00:05:01,680 --> 00:05:04,960
+and then let's click on the black tab
+
+154
+00:05:03,199 --> 00:05:07,199
+and this one i'm also going to have a
+
+155
+00:05:04,960 --> 00:05:09,520
+brown color but it's going to be even
+
+156
+00:05:07,199 --> 00:05:11,520
+darker and again to use the same exact
+
+157
+00:05:09,520 --> 00:05:16,360
+color that i'm using you can click over
+
+158
+00:05:11,520 --> 00:05:16,360
+on the hex and you can type in 36291c
+
+159
+00:05:16,479 --> 00:05:19,600
+all right so it's looking a little bit
+
+160
+00:05:18,000 --> 00:05:20,880
+more like mud but what i want to do is
+
+161
+00:05:19,600 --> 00:05:22,720
+take this factor here on the noise
+
+162
+00:05:20,880 --> 00:05:24,240
+texture and plug that into the roughness
+
+163
+00:05:22,720 --> 00:05:25,919
+so i can play around with the amount of
+
+164
+00:05:24,240 --> 00:05:28,080
+roughness and then i want to press shift
+
+165
+00:05:25,919 --> 00:05:29,840
+a and i want to search for another color
+
+166
+00:05:28,080 --> 00:05:31,600
+ramp and i'll just drop the color amp
+
+167
+00:05:29,840 --> 00:05:33,440
+right in here and that way we can change
+
+168
+00:05:31,600 --> 00:05:35,039
+the colors and it'll make it more shiny
+
+169
+00:05:33,440 --> 00:05:36,880
+or more rough and then i just want to
+
+170
+00:05:35,039 --> 00:05:39,120
+click on the white tab and i want to
+
+171
+00:05:36,880 --> 00:05:41,199
+make this a bit more of a darker color
+
+172
+00:05:39,120 --> 00:05:43,199
+and as i turn this brightness value down
+
+173
+00:05:41,199 --> 00:05:45,280
+you can see the mud is now looking more
+
+174
+00:05:43,199 --> 00:05:47,440
+wet and more shiny so i don't want it to
+
+175
+00:05:45,280 --> 00:05:48,960
+be super shiny not like a mirror that's
+
+176
+00:05:47,440 --> 00:05:50,800
+like too shiny but just a little bit
+
+177
+00:05:48,960 --> 00:05:52,639
+darker something like that is pretty
+
+178
+00:05:50,800 --> 00:05:54,400
+good so i like how that is and then i
+
+179
+00:05:52,639 --> 00:05:55,759
+also want to take this factor here from
+
+180
+00:05:54,400 --> 00:05:57,919
+the noise texture and i want to plug it
+
+181
+00:05:55,759 --> 00:05:59,520
+into the normal to give it some bump now
+
+182
+00:05:57,919 --> 00:06:00,960
+we need to convert this to normal data
+
+183
+00:05:59,520 --> 00:06:02,800
+because this is factor so this is just
+
+184
+00:06:00,960 --> 00:06:04,960
+black and white data and then this is
+
+185
+00:06:02,800 --> 00:06:06,880
+normal data so to convert it to normal
+
+186
+00:06:04,960 --> 00:06:09,199
+data i need to press shift a and i'm
+
+187
+00:06:06,880 --> 00:06:11,440
+going to search for a bump node let's
+
+188
+00:06:09,199 --> 00:06:13,440
+just drop the bump node right in here so
+
+189
+00:06:11,440 --> 00:06:14,800
+i want the factor to be going into the
+
+190
+00:06:13,440 --> 00:06:16,720
+height on the bump and then i want the
+
+191
+00:06:14,800 --> 00:06:18,240
+bump to be going into the normal now i
+
+192
+00:06:16,720 --> 00:06:19,759
+am going to be using the displacements
+
+193
+00:06:18,240 --> 00:06:21,680
+to kind of displace the mesh and make it
+
+194
+00:06:19,759 --> 00:06:23,440
+all bumpy so i actually don't need a
+
+195
+00:06:21,680 --> 00:06:25,039
+very high strength value so on the
+
+196
+00:06:23,440 --> 00:06:27,039
+strength here on the bump i'm just going
+
+197
+00:06:25,039 --> 00:06:29,199
+to change it to like a 0.1 so it's not
+
+198
+00:06:27,039 --> 00:06:31,360
+very strong alright and that is it for
+
+199
+00:06:29,199 --> 00:06:33,520
+the dirt part of the material so now i
+
+200
+00:06:31,360 --> 00:06:35,919
+also want to create the muddy puddles so
+
+201
+00:06:33,520 --> 00:06:37,680
+to create the muddy puddles material i'm
+
+202
+00:06:35,919 --> 00:06:39,039
+going to click on this principle bsdf
+
+203
+00:06:37,680 --> 00:06:40,639
+and i'm going to press shifty to
+
+204
+00:06:39,039 --> 00:06:42,560
+duplicate it and just drop it right up
+
+205
+00:06:40,639 --> 00:06:44,479
+here and then i'm also going to take
+
+206
+00:06:42,560 --> 00:06:46,720
+this noise texture and press shifty to
+
+207
+00:06:44,479 --> 00:06:48,479
+duplicate it and also drop this up here
+
+208
+00:06:46,720 --> 00:06:49,919
+and then i'll drag the texture
+
+209
+00:06:48,479 --> 00:06:52,000
+coordinate up and i want to plug the
+
+210
+00:06:49,919 --> 00:06:54,080
+object into the vector of this as well
+
+211
+00:06:52,000 --> 00:06:56,160
+so on this top noise texture right here
+
+212
+00:06:54,080 --> 00:06:58,720
+i'm going to turn the roughness up to a
+
+213
+00:06:56,160 --> 00:07:01,599
+point seven and then i'm also going to
+
+214
+00:06:58,720 --> 00:07:03,680
+turn the distortion up to a value of 1.
+
+215
+00:07:01,599 --> 00:07:05,039
+so if i now control shift and click on
+
+216
+00:07:03,680 --> 00:07:06,479
+it you can see that there's all those
+
+217
+00:07:05,039 --> 00:07:08,240
+little swirls in there and that will
+
+218
+00:07:06,479 --> 00:07:10,240
+help to make it look more like watery
+
+219
+00:07:08,240 --> 00:07:12,160
+mud so let's now take the factor and i'm
+
+220
+00:07:10,240 --> 00:07:14,000
+going to plug the factor into the base
+
+221
+00:07:12,160 --> 00:07:16,319
+color and then i can control shift and
+
+222
+00:07:14,000 --> 00:07:18,000
+click on this to preview it now again i
+
+223
+00:07:16,319 --> 00:07:19,680
+need to change the colors because right
+
+224
+00:07:18,000 --> 00:07:21,199
+now this is just black and white so i'm
+
+225
+00:07:19,680 --> 00:07:22,960
+going to take this color ramp down here
+
+226
+00:07:21,199 --> 00:07:24,240
+and i'll press shifty to duplicate it
+
+227
+00:07:22,960 --> 00:07:26,080
+and i'm just going to drop it right up
+
+228
+00:07:24,240 --> 00:07:28,319
+here and then i do want the mud puddles
+
+229
+00:07:26,080 --> 00:07:29,840
+to be a bit of a lighter brown so on
+
+230
+00:07:28,319 --> 00:07:31,680
+this tab right here i'm just going to
+
+231
+00:07:29,840 --> 00:07:33,440
+make it a bit brighter and if you want
+
+232
+00:07:31,680 --> 00:07:35,039
+to use the same color that i'm using you
+
+233
+00:07:33,440 --> 00:07:39,440
+can click over on the hex and you can
+
+234
+00:07:35,039 --> 00:07:41,680
+type in 7f 6955
+
+235
+00:07:39,440 --> 00:07:43,039
+and then also water is very reflective
+
+236
+00:07:41,680 --> 00:07:45,280
+so right over here on the roughness
+
+237
+00:07:43,039 --> 00:07:47,039
+value i'm going to turn this way down to
+
+238
+00:07:45,280 --> 00:07:48,879
+a .05
+
+239
+00:07:47,039 --> 00:07:50,720
+and that way it is very shiny and
+
+240
+00:07:48,879 --> 00:07:52,319
+reflective now i also want to take the
+
+241
+00:07:50,720 --> 00:07:54,080
+factor on the noise texture and i want
+
+242
+00:07:52,319 --> 00:07:55,520
+to put that into the normal and then we
+
+243
+00:07:54,080 --> 00:07:57,759
+need to convert this again to normal
+
+244
+00:07:55,520 --> 00:07:59,759
+data so i'll press shift a and i'm going
+
+245
+00:07:57,759 --> 00:08:01,520
+to add another bump node and let's just
+
+246
+00:07:59,759 --> 00:08:03,360
+drop the bump node right here and then
+
+247
+00:08:01,520 --> 00:08:04,960
+again we need to take the factor and put
+
+248
+00:08:03,360 --> 00:08:07,199
+that into the height the value on the
+
+249
+00:08:04,960 --> 00:08:09,039
+bump so now this is way too strong so i
+
+250
+00:08:07,199 --> 00:08:10,319
+want to make it much less strong so i'm
+
+251
+00:08:09,039 --> 00:08:12,879
+going to turn the strength right here
+
+252
+00:08:10,319 --> 00:08:14,560
+down to a .03
+
+253
+00:08:12,879 --> 00:08:16,560
+and that'll just give the mud puddles a
+
+254
+00:08:14,560 --> 00:08:18,639
+little bit of bump and that is it for
+
+255
+00:08:16,560 --> 00:08:20,400
+the muddy puddles so now we just need to
+
+256
+00:08:18,639 --> 00:08:22,560
+blend them both together and then we can
+
+257
+00:08:20,400 --> 00:08:24,240
+also do the displacements so to blend
+
+258
+00:08:22,560 --> 00:08:26,879
+these two materials together i'll press
+
+259
+00:08:24,240 --> 00:08:28,800
+shift a and i'm going to search for a
+
+260
+00:08:26,879 --> 00:08:30,479
+mix shader let's just drop the mix
+
+261
+00:08:28,800 --> 00:08:32,080
+shader right here so i want to take the
+
+262
+00:08:30,479 --> 00:08:33,839
+principle of the top one and put that
+
+263
+00:08:32,080 --> 00:08:35,279
+into the top shader and then this one
+
+264
+00:08:33,839 --> 00:08:37,039
+down here i want to put that into the
+
+265
+00:08:35,279 --> 00:08:38,719
+bottom shader so now we're just evenly
+
+266
+00:08:37,039 --> 00:08:40,800
+blending between them so i want to
+
+267
+00:08:38,719 --> 00:08:42,080
+create a mask to just tell it where it's
+
+268
+00:08:40,800 --> 00:08:44,080
+going to be the mud puddles and where
+
+269
+00:08:42,080 --> 00:08:45,760
+it's going to be the dirt so to do this
+
+270
+00:08:44,080 --> 00:08:47,360
+i'm going to click on this noise texture
+
+271
+00:08:45,760 --> 00:08:49,040
+and i'll press shifty to duplicate it
+
+272
+00:08:47,360 --> 00:08:50,720
+and kind of drop it in the middle and
+
+273
+00:08:49,040 --> 00:08:52,959
+then i can take the object and plug that
+
+274
+00:08:50,720 --> 00:08:55,040
+into the vector and then let's control
+
+275
+00:08:52,959 --> 00:08:57,360
+shift and click on it to preview it so i
+
+276
+00:08:55,040 --> 00:08:59,440
+want to turn the scale to three and then
+
+277
+00:08:57,360 --> 00:09:01,839
+the roughness i'll turn this back to a
+
+278
+00:08:59,440 --> 00:09:03,600
+point five now i'll press shift a and
+
+279
+00:09:01,839 --> 00:09:05,440
+i'm going to search for a color ramp
+
+280
+00:09:03,600 --> 00:09:07,519
+node and i'll drop the color ramp node
+
+281
+00:09:05,440 --> 00:09:09,760
+right down here and so what i want to do
+
+282
+00:09:07,519 --> 00:09:11,120
+is i want to drag these both together
+
+283
+00:09:09,760 --> 00:09:13,120
+and this way it's going to be more
+
+284
+00:09:11,120 --> 00:09:15,120
+contrasty so we're basically creating a
+
+285
+00:09:13,120 --> 00:09:16,720
+mask to tell it where the puddles are
+
+286
+00:09:15,120 --> 00:09:18,480
+going to be so i'm just going to drag
+
+287
+00:09:16,720 --> 00:09:20,959
+these two tabs together something like
+
+288
+00:09:18,480 --> 00:09:23,200
+that so i can now take the color and i
+
+289
+00:09:20,959 --> 00:09:25,440
+can put that into the factor on the mix
+
+290
+00:09:23,200 --> 00:09:27,279
+shader and i can now control shift and
+
+291
+00:09:25,440 --> 00:09:28,640
+click on the mix shader to preview it
+
+292
+00:09:27,279 --> 00:09:30,560
+and i think i actually want there to be
+
+293
+00:09:28,640 --> 00:09:32,959
+a little bit less petals so i will drag
+
+294
+00:09:30,560 --> 00:09:34,320
+these tabs over just a little bit um so
+
+295
+00:09:32,959 --> 00:09:36,160
+there's a little bit less of those
+
+296
+00:09:34,320 --> 00:09:37,680
+puddles all alright so that is looking
+
+297
+00:09:36,160 --> 00:09:39,680
+really good so we just need to do the
+
+298
+00:09:37,680 --> 00:09:41,760
+displacements now so to do the
+
+299
+00:09:39,680 --> 00:09:43,120
+displacement i'm going to press shift a
+
+300
+00:09:41,760 --> 00:09:45,120
+and i'm going to search for the
+
+301
+00:09:43,120 --> 00:09:46,640
+displacement node and i'll just drop the
+
+302
+00:09:45,120 --> 00:09:48,640
+displacement node right down here on the
+
+303
+00:09:46,640 --> 00:09:50,399
+very bottom and then i need to take the
+
+304
+00:09:48,640 --> 00:09:53,200
+displacement and put that into the
+
+305
+00:09:50,399 --> 00:09:55,200
+displacement on the material output so
+
+306
+00:09:53,200 --> 00:09:56,880
+now let's take this first noise texture
+
+307
+00:09:55,200 --> 00:09:59,440
+from the dirt and i'm going to take the
+
+308
+00:09:56,880 --> 00:10:01,760
+factor and plug that into the height on
+
+309
+00:09:59,440 --> 00:10:03,440
+the displacement so it's going into the
+
+310
+00:10:01,760 --> 00:10:05,519
+height but we need to take the mid level
+
+311
+00:10:03,440 --> 00:10:07,519
+and we need to turn that to zero and
+
+312
+00:10:05,519 --> 00:10:09,600
+then it's also way too strong right now
+
+313
+00:10:07,519 --> 00:10:12,800
+so i'm going to turn the scale way down
+
+314
+00:10:09,600 --> 00:10:14,880
+to a point zero four so it's much less
+
+315
+00:10:12,800 --> 00:10:16,320
+strong so that is looking pretty good
+
+316
+00:10:14,880 --> 00:10:18,880
+you can see it's kind of bumping out all
+
+317
+00:10:16,320 --> 00:10:20,800
+around but i don't want the mud puddles
+
+318
+00:10:18,880 --> 00:10:22,560
+to be bumping out so to do this i'm
+
+319
+00:10:20,800 --> 00:10:25,279
+going to press shift a and i'm going to
+
+320
+00:10:22,560 --> 00:10:27,600
+search for a mix rgb and let's just drop
+
+321
+00:10:25,279 --> 00:10:29,279
+the mix rgb right here before the
+
+322
+00:10:27,600 --> 00:10:31,360
+displacement and then i want to make
+
+323
+00:10:29,279 --> 00:10:34,079
+sure the noise texture is going into
+
+324
+00:10:31,360 --> 00:10:36,399
+color one so now what we want to do is
+
+325
+00:10:34,079 --> 00:10:38,399
+we want to mask out where the puddles
+
+326
+00:10:36,399 --> 00:10:39,839
+are so we already have a mask for our
+
+327
+00:10:38,399 --> 00:10:41,920
+puddles and that is this color ramp
+
+328
+00:10:39,839 --> 00:10:43,680
+right up here so i can take the color
+
+329
+00:10:41,920 --> 00:10:45,600
+and i can drag this all the way down and
+
+330
+00:10:43,680 --> 00:10:46,399
+put it into the factor down here on the
+
+331
+00:10:45,600 --> 00:10:48,560
+mix
+
+332
+00:10:46,399 --> 00:10:50,880
+and then color two i wanna make that
+
+333
+00:10:48,560 --> 00:10:52,320
+fully black alright so it's definitely
+
+334
+00:10:50,880 --> 00:10:53,920
+doing something but you can see that
+
+335
+00:10:52,320 --> 00:10:55,920
+where the petals are that's actually
+
+336
+00:10:53,920 --> 00:10:58,160
+bumping out and where the dirt is that's
+
+337
+00:10:55,920 --> 00:10:59,760
+not bumping out it's kind of smooth so i
+
+338
+00:10:58,160 --> 00:11:01,839
+actually need to invert this so i'm just
+
+339
+00:10:59,760 --> 00:11:04,160
+going to press shift a and i'm going to
+
+340
+00:11:01,839 --> 00:11:05,839
+search for a invert node because we need
+
+341
+00:11:04,160 --> 00:11:08,160
+to invert the white values and the black
+
+342
+00:11:05,839 --> 00:11:09,839
+values so right here where the factor is
+
+343
+00:11:08,160 --> 00:11:11,680
+i'm just going to drop the invert right
+
+344
+00:11:09,839 --> 00:11:13,279
+here and now you can see that where the
+
+345
+00:11:11,680 --> 00:11:16,079
+puddles are like right up here it's kind
+
+346
+00:11:13,279 --> 00:11:18,640
+of smooth but then where the more dirt
+
+347
+00:11:16,079 --> 00:11:21,519
+mud is it's bumping out and that is it
+
+348
+00:11:18,640 --> 00:11:22,959
+that is the procedural mud material so i
+
+349
+00:11:21,519 --> 00:11:25,120
+hope you enjoyed this tutorial and i
+
+350
+00:11:22,959 --> 00:11:26,959
+hope it was helpful and thank you so
+
+351
+00:11:25,120 --> 00:11:28,800
+much for watching and again if you'd
+
+352
+00:11:26,959 --> 00:11:30,480
+like to help support me and this youtube
+
+353
+00:11:28,800 --> 00:11:32,320
+channel and purchase my procedural
+
+354
+00:11:30,480 --> 00:11:34,399
+materials then you can check that out on
+
+355
+00:11:32,320 --> 00:11:36,079
+my gumroad and patreon the links will be
+
+356
+00:11:34,399 --> 00:11:38,079
+in the description and if you like using
+
+357
+00:11:36,079 --> 00:11:40,079
+procedural materials in your artwork
+
+358
+00:11:38,079 --> 00:11:43,120
+then definitely consider checking out my
+
+359
+00:11:40,079 --> 00:11:44,560
+blender procedural material packs or if
+
+360
+00:11:43,120 --> 00:11:46,240
+you'd like to learn how to create all of
+
+361
+00:11:44,560 --> 00:11:48,640
+them yourself then you can check out my
+
+362
+00:11:46,240 --> 00:11:50,560
+procedural material tutorial playlist on
+
+363
+00:11:48,640 --> 00:11:52,480
+youtube so thank you for watching i hope
+
+364
+00:11:50,560 --> 00:11:56,240
+this was helpful and i hope to see you
+
+365
+00:11:52,480 --> 00:11:56,240
+in a future video
+

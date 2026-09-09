@@ -28,6 +28,16 @@ including systems, components, messages, observers, schedules, queries,
 resources, and plugins. It includes reference material for checking Bevy 0.19
 APIs and migrating older patterns.
 
+### [`blender-procedural-materials`](blender-procedural-materials/SKILL.md)
+
+```bash
+npx skills install bobisme/skills@blender-procedural-materials
+```
+
+Dependency: Blender with its Python `bpy` API. The skill targets EEVEE Next and
+creates fully procedural shader materials for terrain tiles and other game
+assets without image textures.
+
 ### [`extreme-performance`](extreme-performance/SKILL.md)
 
 ```bash

@@ -1,14 +1,17 @@
 ---
 name: rust-build-speed
-description: Make a Rust workspace's edit-build-test loop and CI fast by measurement - dev profile tuning, cargo-nextest, slow-test triage, CI caching and test archives, workspace target seeding, parallel lint and test, and what not to bother with (mold over rust-lld, sccache for workspace crates, blanket opt-level). Use when builds or tests feel slow, when `cargo test` or CI takes too long, when agents or developers wait on checks, when a new checkout or worktree builds everything from scratch, when CI cache never seems to help, when a test suite is dominated by a few slow tests, or when asked to speed up compilation, iteration, or CI for a Rust project.
+description: Make a Rust workspace's edit-build-test loop and CI fast by measurement - dev profile and opt-level measured three ways, cargo-nextest and an affected-tests recipe, slow-test triage including test harness scripts, sizing integration-test binaries, check scripts that rebuild the graph, CI caching and test archives, workspace target seeding, parallel lint and test, and what not to bother with (mold over rust-lld, sccache for workspace crates, pruning tests for speed). Use when there are many integration-test binaries, when check scripts call cargo build beside the tests, when builds or tests feel slow, when `cargo test` or CI takes too long, when agents or developers wait on checks, when a new checkout or worktree builds everything from scratch, when CI cache never seems to help, when a test suite is dominated by a few slow tests, or when asked to speed up compilation, iteration, or CI for a Rust project.
 ---
 
 # Rust build and test speed
 
-Distilled from a real campaign on a ~12-crate, ~10,000-test Rust workspace
-(64-core workstation, 2-vCPU GitHub runners, several agents building at once).
-Every claim below was measured there; the numbers are ratios to expect, not
-promises. **Measure your own before you change anything.**
+Distilled from two real campaigns: a ~12-crate, ~10,000-test Rust workspace,
+and an 8-crate, ~2,200-test CLI workspace whose integration tests spawn the
+built binary (and Python harnesses around it) hundreds of times. Both ran on a
+64-core workstation with several agents building at once; the first also on
+2-vCPU GitHub runners. Every claim below was measured there; the numbers are
+ratios to expect, not promises. Where the two campaigns disagreed, both
+results are given: **measure your own before you change anything.**
 
 ## The method (do not skip)
 
@@ -24,7 +27,24 @@ promises. **Measure your own before you change anything.**
 4. **Wall vs CPU.** On a big machine, wall time is bounded by the slowest unit
    or test. On a small CI runner, CPU is the budget: parallelising a test
    there buys nothing; making it cheaper does.
-5. **Keep a notes file** (`notes/build-speed.md`): every number, before and
+5. **Measure an edit with a real edit.** Neither `touch` nor a comment-only
+   edit gives the true cost: incremental compilation reuses the code it already
+   generated. Time two kinds of edit per crate: a body-only change, and one that
+   changes the crate's metadata (append `#[doc(hidden)] pub fn probe() -> u32 { 1 }`),
+   which makes every dependent recompile against the new metadata. In
+   campaign 2 a core-crate edit measured ~11 s with `touch` and 19 s with a new
+   public function. Restore the file by copying back a saved original.
+6. **Front end or code generation?** If `cargo check -p X` after an edit takes
+   about as long as `cargo build -p X`, the crate is front-end bound (macro
+   expansion, type and borrow checking, metadata): opt-level, codegen-units
+   and linker choices will not help it; compiling less per edit (splitting
+   the crate) will. For a per-pass breakdown on stable:
+   `RUSTC_BOOTSTRAP=1 cargo rustc -p X --lib -- -Z time-passes` (changing
+   rustc's flags invalidates the incremental cache, so this is close to a full
+   compile). Campaign 2's 92k-line core with ~550 each of
+   `Serialize`/`Deserialize`/`JsonSchema` derives: ~29 s front end, ~17 s
+   codegen and LLVM.
+7. **Keep a notes file** (`notes/build-speed.md`): every number, before and
    after, and a "Tried and rejected" section with the measurement that killed
    each idea. It stops the next person retrying the same dead ends.
 
@@ -51,6 +71,16 @@ by side.
 - `threads-required = N` for a group of CPU-heavy tests that starve each other
   on small runners.
 - Make `just check` refuse to fall back to `cargo test` silently.
+- **Give the edit loop a narrower recipe than the full check**, and tell
+  agents to use it (in AGENTS.md; agents run the full check by default
+  otherwise). `just test-affected`: list the files changed since the branch
+  left main (`git diff --name-only $(git merge-base HEAD main)` plus untracked
+  files), map `crates/<name>/...` to `rdeps(<name>)`, and run
+  `cargo nextest run --workspace -E 'rdeps(a) | rdeps(b)'`; any change outside
+  `crates/` (scripts, fixtures, docs the tests read, `Cargo.*`) runs everything.
+  Trap: several `-E` flags are **unioned**, so `-E affected -E 'test(/x/)'`
+  widens the run. A plain test-name filter is **intersected** with `-E`, so
+  narrow with `just test-affected some_name`.
 
 ### 2. Fix the slow tests themselves (often the real win)
 
@@ -69,9 +99,19 @@ waiting, not computing:
 | `fsync` on a busy disk (7,000 calls, 3.8 s -> 116 s) | An `LD_PRELOAD` no-op fsync shim for tests, with an env var to keep real fsync for fault-injection runs |
 | Huge inputs in a debug build (13 x 20 MiB bodies, 5,000-case matrices) | Smaller default size asserting the same per-byte bound; full size in a nightly/soak job behind an env var, guarded by a test that the soak still sets it |
 | Test found a real browser on CI's PATH and ran it (19 s) | Hermetic PATH; the test asserts more, not less |
+| A test harness (Python, driving the binary) re-hashed a 200 MB debug binary on every check: 120 sha256 passes, ~12 s of CPU | Reuse the digest while `(st_dev, st_ino, st_size, st_mtime_ns, st_ctime_ns)` is unchanged; stat **before** hashing. ctime changes on every write or chmod and cannot be set back from user space, so tampering is still caught (test that a same-size rewrite with mtime restored is caught). Found with `python -m cProfile`, not by looking at the product |
+| Harness self-tests repeating each other's work: a second full dry run in another test, 16 runs of one family on the same stub path, a pass that re-ran the previous pass's runs | Run a subset that reaches every code path (one family; a diagnostics pass runs only its new run). Slowest seven tests 107 s -> 23 s, with the same 200 distinct check names |
+| A producer conformance suite run twice over the same 20 cases, once more with `--round-trip` | Pass `--round-trip` to the first run (it then covers all three producers: stricter, and one run) |
 
 Rules: never weaken an assertion, cut a case count drawn from a fixed seed, add
-a retry, or add a sleep. A test whose time **is** the point (a real timeout
+a retry, or add a sleep. When you cut repeated work out of a harness that
+reports named checks, **diff the set of distinct check names** before and
+after (normalise run IDs): the set must be identical; only the count of
+repeats may fall. Deleting tests is rarely where the time is: six reviewers
+over ~1,000 integration tests found 4 worth deleting. The time was in
+repeated work inside tests, and in checks nothing ran or that never fired (a
+guard regex that stopped matching when the help text changed skipped a whole
+scan silently; grep each check's invocation and make each one fail once). A test whose time **is** the point (a real timeout
 under test) stays; write down why. Timing-sensitive tests that fail when the
 code gets faster are findings about the test, not reasons to keep code slow.
 
@@ -92,6 +132,16 @@ opt-level = 1                     # only crates whose own code is a test hot loo
 - opt-level 1 on *your* crates only where property tests spend their CPU;
   every edit of those crates rebuilds slower, so be selective. opt-level 1 on
   every crate doubled the cold build and exposed timing-dependent tests.
+- **Campaign 2 found the opposite**, because its CPU was elsewhere: the
+  integration tests spawn the workspace's own binary hundreds of times, so
+  *your* crates are the hot loop. `[profile.dev] opt-level = 1` (all crates)
+  halved the five slowest tests (145 s -> 87 s) and the full suite (106 s ->
+  86 s); edit rebuilds were no slower (a smaller binary links faster); the
+  cold build went 73-99 s -> 102 s. Dependencies-only `opt-level = 2` gained
+  13%. So measure three variants: none, dependencies only, everything. Try
+  them without editing `Cargo.toml`: `CARGO_PROFILE_DEV_OPT_LEVEL=1` or
+  `--config 'profile.dev.package."*".opt-level=2'`, each with its own
+  `CARGO_TARGET_DIR`.
 - Debug info level does not change how long tests run.
 
 ### 4. Lint beside test (an edit-check 77-105 s -> ~60 s; a first check 425 s -> 279 s)
@@ -153,12 +203,72 @@ uncommitted. Any later edit or untracked file invalidates it.
   fresh seeds. Catches one-in-three flakes with 87% per push.
 - Pin every `uses:` to a commit SHA.
 
-### 8. Split a monolithic integration-test binary that ends the build alone
+### 8. Size integration-test binaries: not one per file, not one giant
 
-`cargo build --timings`: if one test binary is the only unit compiling for the
-last 30+ s of a cold build, split it into two `[[test]]` targets. Cold build
--24%, CI test wall -22%. Check test inventories match exactly before and
-after.
+Every `tests/*.rs` is its own binary that links the whole dependency graph.
+Read `cargo build --timings` for both failure modes:
+
+- **Too many.** Campaign 2 had 174 binaries in one crate. Merged into one:
+  cold-build CPU for the workspace's crates 1,354 s -> 416 s, `target/` 19 GB
+  -> 13 GB, rebuild after a core-crate edit 19 s -> 11 s (fewer links). Cost:
+  an edit to one test file went 0.6 s -> ~4 s (the whole test crate
+  recompiles). Under nextest the test run is unchanged (still a process per
+  test).
+- **Too few.** One test binary is the only unit compiling for the last 30+ s
+  of a cold build (campaign 2's merged binary took 28 s): split it into two
+  `[[test]]` targets. Campaign 1: cold build -24%, CI test wall -22%.
+
+Merging without moving files (so docs that cite test paths stay right):
+`autotests = false`, one `[[test]] name = "<x>" path = "tests/main.rs"`
+that declares `mod <file>;` for each file; test names become `<file>::<test>`.
+Pitfalls, each hit once:
+
+- **A root-file name clash**: if `tests/cli.rs` already exists and holds
+  tests, naming the root `cli.rs` overwrites it. Use `main.rs`, and compare
+  test inventories before and after.
+- Add a test that **every `tests/*.rs` is declared** in `main.rs`; with
+  autotests off, a new file is otherwise silently never compiled.
+- `#[path = "support/x.rs"] mod x;` in many files: clippy's `duplicate_mod`
+  rejects the same file loaded as several modules. Declare `mod support { pub
+  mod x; ... }` once in `main.rs` and replace each with `use crate::support::x;`.
+  `pub(super)` items in the support file become private to `support`: change
+  them to `pub(crate)`. Unit tests inside a support file that ran once per
+  including binary now run once (the inventory drops; account for it).
+- **Scripts that select test executables by target name** (consumers of
+  `cargo test --no-run --message-format=json`, `--test <name>` in docs and
+  scripts, nextest `binary(<name>)` filters) must now select the module:
+  `--test <x> <file>::`, `test(/^<file>::/)`. libtest filters are
+  **substrings** (`export::` also matches `vault_export::`), so a script that
+  reads results must keep only names that start with `<file>::`.
+- Plain `cargo test` (often CI's fallback) now runs every file's tests as
+  threads of **one process**: audit for `set_var`, `set_current_dir`, umask
+  or other process state. Tests that only drive the binary as a subprocess
+  are safe.
+
+### 9. Check scripts must reuse the test build's binary
+
+A check script (or justfile recipe) that runs `cargo build -p <cli>` or
+`cargo run -p <cli>` to get the binary is a second build of the whole
+graph. Built alone, the package does not get the features its siblings'
+dev-dependencies turn on (`syn`'s `extra-traits`/`fold`/`visit`, `regex`,
+`getrandom`), and `syn` sits under every derive. So the full check compiled
+most of the graph twice: in campaign 2, about 12 s extra after a core-crate
+edit, and about 50 s in a fresh checkout (one 0.5 s check took 52 s).
+
+- **Spot it:** after a test build, run the script's build command; any
+  `Compiling` line is the double build.
+- **Find the cause:** diff `cargo tree -p <cli> -e normal,build -e features`
+  against `cargo tree --workspace -e normal,build,dev -e features`.
+- **Fix it:** have the scripts take the binary the test build already made.
+  One shared helper runs
+  `cargo test --locked --workspace --no-run --message-format=json` (a no-op
+  once the tests are built) and picks the artifact with
+  `target.name == "<bin>"`, `target.kind == ["bin"]`, `profile.test == false`.
+  This is the same binary `CARGO_BIN_EXE_<bin>` names. After the fix, the
+  three scripts compiled nothing after a core edit.
+- This is narrower than cargo-hakari, and it was all campaign 2 needed. CI
+  steps that `cargo build -p` before running binary checks have the same
+  double build.
 
 ## Tried and rejected (with why)
 
@@ -168,11 +278,16 @@ after.
 | **sccache** for a second checkout | 0 Rust hits of 610 (proc-macros and incremental units are not cacheable, paths differ); only C deps hit. Seed the target instead. |
 | `split-debuginfo = "unpacked"` | Within noise. |
 | opt-level 2 for a hand-picked set of heavy deps | +12% cold build, no faster tests; the CPU was in our crates. `"*"` was the win, not a list. |
-| opt-level 1 everywhere | Cold build 2x, two timing-dependent tests broke. |
+| opt-level 1 everywhere (campaign 1) | Cold build 2x, two timing-dependent tests broke. Campaign 2, whose tests spawn the workspace's binary: kept, tests ~2x faster (see section 3). |
+| Dependencies-only opt-level 2 (campaign 2) | 13% faster tests; the CPU was in the workspace's own binary. |
+| sccache / shared `CARGO_TARGET_DIR` across parallel agent workspaces (campaign 2) | sccache cannot cache incrementally built workspace crates, where the time is; a shared target dir serialises agents on cargo's lock and thrashes incremental state. Copy-on-write reflink copies of a warm `target/` (Btrfs, XFS) would work; ext4 and tmpfs cannot. |
+| Pruning tests for speed (campaign 2) | 4 of ~1,000 integration tests were redundant; the time was in repeated work inside tests (section 2). |
 | Wider opt-level 1 for engine crates | 0.4% suite speedup; not worth the rebuild. |
 | Copying incremental state into new checkouts | rustc rebuilds anyway; copy cost exceeds savings. |
 | "Overlap" check (build, then clippy while tests run) | Equal to parallel after an edit, worse for a first check. |
 | Raising `recursion_limit` for E0275 on incremental rebuilds | Wrong fix: box the future as `Pin<Box<dyn Future + Send>>` at the trunk of the deep `Send` proof (127 -> 101 levels). |
+| cargo-hakari (workspace-hack) | Halves cold per-crate/feature lint units; no change after an edit; seeding covers cold builds. See above. |
+| Feature check after the default check, serially | Same work in ~1.5x the wall time of running both side by side. |
 | A third CI test slice | One more 1.5 min setup to divide the same CPU; only worth it if setup is small. |
 
 ## Multi-agent / shared-machine specifics
@@ -186,12 +301,23 @@ after.
   (check + feature check + a rerun after a lint slip) serialized. Attack the
   number of full checks (stamp, one shared build per feature set) before the
   compiler.
-- Feature-gated code needs its own full run (`--features x`); that is a
-  second full build and test. Measure which test binaries actually change with
-  the feature before running them all twice. If **dependencies** rebuild
-  because feature unification differs between the two builds (or per-crate
-  `cargo clippy -p`), try `cargo-hakari` (a workspace-hack crate) and measure;
-  unmeasured here.
+- Feature-gated code needs its own lint and test run (`--features x`). Run
+  it **beside** the default run in one recipe, in its own target dir, not one
+  after the other: an edit-check went 301 s -> 198 s wall (CPU unchanged, the
+  two suites slow each other). Two reasons for the separate target dir: each
+  build keeps its incremental state, and both test builds copy the binary to
+  the same `target/debug/<bin>` path, so in one dir the CLI tests can run the
+  wrong binary. Under the feature, run only the packages that link the gated
+  code (`-E 'rdeps(the-gated-crate)'`); the rest differ only in dependency
+  features and already run in the default suite. Put the feature build in the
+  seed too, or a new checkout's first run builds its dependencies from scratch.
+- **cargo-hakari: measured, rejected here.** It halved what a cold
+  feature-clippy or per-crate `cargo clippy -p` run checked (lint-crates first
+  run 935 s -> 493 s), but after an edit the wall time was unchanged (the
+  slowest crate sets it), the two test builds need separate dirs anyway, and
+  the seed already covers first builds. Cost: a generated crate, a line in
+  every manifest, and a regenerate step for CI and every contributor. Worth
+  it when per-crate builds are the everyday loop and nothing seeds targets.
 - `/tmp` on tmpfs fills under many workers: put test `TMPDIR` on disk in
   `target/tmp` via a short symlink (Unix socket paths max 107 bytes).
 - Tests that leak processes slow every later run: tie test children to the
@@ -200,9 +326,13 @@ after.
 ## Checklist
 
 - [ ] Loops named; baseline measured (wall, CPU, load) per phase
+- [ ] Edits measured with real edits (body-only and public API), not `touch`
 - [ ] nextest + doctests; slow-timeout; retries 0
-- [ ] Top 20 slow tests looked at alone; waits fixed, none weakened
-- [ ] Dev profile: line-tables debug, deps opt-level 2
+- [ ] `test-affected` recipe for the edit loop; agents told to use it
+- [ ] Top 20 slow tests looked at alone (harness scripts profiled too); waits fixed, repeated work cut, none weakened, check-name sets equal
+- [ ] Dev profile: line-tables debug; opt-level measured three ways (none, deps, all)
+- [ ] Integration-test binaries sized: not one per file, not one that ends the build alone
+- [ ] Check scripts reuse the test build's binary (no `cargo build -p` beside the test build)
 - [ ] Lint in its own target dir, beside the tests
 - [ ] New checkouts seeded with dependencies only
 - [ ] Check stamp to skip identical re-checks

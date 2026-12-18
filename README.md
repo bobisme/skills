@@ -72,9 +72,9 @@ project with its Bones state available.
 
 Reviews and refines planned Bones for user value, sequencing, granularity,
 dependencies, integration coverage, testing, and documentation. It also adds
-the required phase exit gates and `goal:manual` labels.
+the required phase exit gates.
 
-### [`idea-wizard-100`](idea-wizard/SKILL.md)
+### [`idea-wizard`](idea-wizard/SKILL.md)
 
 Credit to [Jeffrey Emanuel](https://github.com/Dicklesworthstone) for the original idea.
 
@@ -99,6 +99,41 @@ Dependencies: the [`bones`](https://github.com/bobisme/bones) CLI (`bn`).
 Transforms a plan or specification into a comprehensive, granular Bones
 backlog, including goals, child tasks, dependency structure, sizes, acceptance
 criteria, and implementation context.
+
+### [`rust-build-speed`](rust-build-speed/SKILL.md)
+
+```bash
+npx skills install bobisme/skills@rust-build-speed
+```
+
+Speeds up a Rust workspace's edit-build-test loop and CI by measurement:
+cargo-nextest, slow-test triage, the dev profile, lint beside test, seeded
+targets for new checkouts, CI cache keys and test archives. It also lists
+what did not pay off (mold, sccache, blanket opt-level) and why.
+
+### [`rust-deterministic-simulation`](rust-deterministic-simulation/SKILL.md)
+
+```bash
+npx skills install bobisme/skills@rust-deterministic-simulation
+```
+
+Builds and operates deterministic simulation testing (DST) for Rust systems:
+the real system runs against an injected clock, RNG, I/O and faults, all driven
+from one seed. It covers the generator/plan/driver split, the determinism
+contract, fault injection, oracles, shrinking, and seed replay for flaky or
+unreproducible failures.
+
+### [`rust-formal-verification`](rust-formal-verification/SKILL.md)
+
+```bash
+npx skills install bobisme/skills@rust-formal-verification
+```
+
+Routes a Rust correctness property to the right tool — Kani, Verus, loom,
+Stateright, proptest, cargo-fuzz, or cargo-mutants — then applies it and checks
+that the result is not vacuous. Reference material covers harnesses, loop
+invariants and function contracts, memory-ordering and missed-wakeup bugs, and
+when a verifier is worth adopting.
 
 ### [`vessel-agents`](vessel-agents/SKILL.md)
 

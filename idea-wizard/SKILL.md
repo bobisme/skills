@@ -1,6 +1,6 @@
 ---
-name: idea-wizard-100
-description: Generate 100 ideas, rigorously evaluate each, distill to the very best 10.
+name: idea-wizard
+description: Generate ideas, rigorously evaluate each, distill to the very best ones.
 ---
 
 I want you to come up with your top 10 most brilliant ideas for adding

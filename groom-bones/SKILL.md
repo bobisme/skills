@@ -18,6 +18,6 @@ Look over the bones in this project -- make sure they're clear, make sense, and 
 
 Go ahead and make any edits, create or combine bones as necessary.
 
-Phases should have exit gates and have the label, "goal:manual" so they don't close automatically.
+Phases should have exit gates.
 
 Run `bn tldr` to get a refresher on how to use bones.

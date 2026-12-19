@@ -102,6 +102,24 @@ waiting, not computing:
 | A test harness (Python, driving the binary) re-hashed a 200 MB debug binary on every check: 120 sha256 passes, ~12 s of CPU | Reuse the digest while `(st_dev, st_ino, st_size, st_mtime_ns, st_ctime_ns)` is unchanged; stat **before** hashing. ctime changes on every write or chmod and cannot be set back from user space, so tampering is still caught (test that a same-size rewrite with mtime restored is caught). Found with `python -m cProfile`, not by looking at the product |
 | Harness self-tests repeating each other's work: a second full dry run in another test, 16 runs of one family on the same stub path, a pass that re-ran the previous pass's runs | Run a subset that reaches every code path (one family; a diagnostics pass runs only its new run). Slowest seven tests 107 s -> 23 s, with the same 200 distinct check names |
 | A producer conformance suite run twice over the same 20 cases, once more with `--round-trip` | Pass `--round-trip` to the first run (it then covers all three producers: stricter, and one run) |
+| Product read helper answering for one record by indexing the whole case (`revisers(state, id)` built a map over every record), called once per projected record: quadratic | Memoize the index on the immutable snapshot, dropped with its other derived indexes when history changes (brief 118 -> 64 ms at 640 records, 3% at 160: **grow the fixture 4x to see quadratics**) |
+| Per-call wait: Python `subprocess.run(timeout=...)` with output to files polls the child, sleeping up to 50 ms per check | Reap in a thread blocking on `wait()`, join with the timeout; same kill-and-raise on timeout (404 sleeps -> 10) |
+| Every process start built every CLI shortcut and deep-cloned its schema per generated flag; `main` cloned the whole clap tree to parse | Share one `Arc` per schema; parse with `try_get_matches_from_mut`, build a fresh unbuilt tree only on the error path (repair hints read the unbuilt tree) |
+
+Many tests are CLI calls, so per-process cost multiplies. Measure the binary's
+floor (`--version`, median of 20) and what main does before dispatch. A
+`#[global_allocator]` of mimalloc made every command of a JSON-heavy CLI 19-38%
+faster in release (+12 MB RSS); measure it A/B, interleaved, before any serde
+micro-fix: with it, removing per-key clones in a JSON parser measured nothing.
+
+**Profiling under `perf_event_paranoid=2`**: `perf record -g` fails with
+"Failure to open any events"; add `--user-callchains -e cycles:u`. DWARF
+unwinding gives shallow stacks; build a copy with
+`RUSTFLAGS="-C force-frame-pointers=yes" CARGO_TARGET_DIR=<scratch>` and use
+`--call-graph fp`. For recursive leaves (BTreeMap `clone_subtree`, drop glue),
+`perf report` caller views stop at the recursion: walk `perf script -F ip,sym`
+stacks yourself to the first project frame. A profile's attribution is a lead,
+not a result: two "hot clone" fixes it pointed at measured no gain A/B.
 
 Rules: never weaken an assertion, cut a case count drawn from a fixed seed, add
 a retry, or add a sleep. When you cut repeated work out of a harness that
